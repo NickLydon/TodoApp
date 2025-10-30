@@ -2,7 +2,9 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var migrateOperation = builder.AddTodoDbMigration();
 
-var todoapi = builder.AddProject<Projects.Todo_Api>("todoapi");
+var rabbitmq = builder.AddRabbitMQ("messaging");
+
+var todoapi = builder.AddProject<Projects.Todo_Api>("todoapi").WithReference(rabbitmq);
 
 builder.AddProject<Projects.Todo_Web_Server>("todo-web-server").WithReference(todoapi);
 
