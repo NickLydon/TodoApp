@@ -58,6 +58,12 @@ builder.Services.AddMassTransit(x =>
             config.Host(connectionString);
         }
     );
+
+    x.AddEntityFrameworkOutbox<TodoDbContext>(configurator =>
+    {
+        configurator.UseSqlite();
+        configurator.UseBusOutbox();
+    });
 });
 
 var app = builder.Build();

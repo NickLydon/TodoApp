@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using MassTransit;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TodoEntities;
 
@@ -17,6 +18,8 @@ public class TodoDbContext(DbContextOptions<TodoDbContext> options)
             .WithMany()
             .HasForeignKey(t => t.OwnerId)
             .HasPrincipalKey(u => u.Id);
+
+        builder.AddTransactionalOutboxEntities();
 
         base.OnModelCreating(builder);
     }
