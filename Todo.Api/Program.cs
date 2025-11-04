@@ -1,6 +1,8 @@
+using MassTransit;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
+using TodoApi.Consumers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +43,31 @@ builder.Services.AddHttpLogging(o =>
         o.CombineLogs = true;
         o.LoggingFields = HttpLoggingFields.ResponseBody | HttpLoggingFields.ResponseHeaders;
     }
+});
+
+builder.Services.Configure<MassTransitHostOptions>(options =>
+{
+    options.WaitUntilStarted = true;
+});
+builder.Services.AddMassTransit(x =>
+{
+    x.UsingRabbitMq(
+        (context, config) =>
+        {
+            var configService = context.GetRequiredService<IConfiguration>();
+            var connectionString = configService.GetConnectionString("messaging");
+            config.Host(connectionString);
+
+            config.ConfigureEndpoints(context);
+        }
+    );
+
+    x.AddConsumers(typeof(TodoCreatedConsumer).Assembly);
+    x.AddEntityFrameworkOutbox<TodoDbContext>(configurator =>
+    {
+        configurator.UseSqlite();
+        configurator.UseBusOutbox();
+    });
 });
 
 var app = builder.Build();

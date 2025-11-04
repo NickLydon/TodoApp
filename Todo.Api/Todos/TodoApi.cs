@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using MassTransit;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using TodoEntities;
+using TodoMessages;
 
 namespace TodoApi;
 
@@ -54,11 +56,22 @@ internal static class TodoApi
 
         group.MapPost(
             "/",
-            async Task<Created<TodoItem>> (TodoDbContext db, TodoItem newTodo, CurrentUser owner) =>
+            async Task<Created<TodoItem>> (
+                TodoDbContext db,
+                IPublishEndpoint publishEndpoint,
+                TodoItem newTodo,
+                CurrentUser owner
+            ) =>
             {
-                var todo = new Todo { Title = newTodo.Title, OwnerId = owner.Id };
+                var todo = new Todo
+                {
+                    Title = newTodo.Title,
+                    OwnerId = owner.Id,
+                    SyntheticId = Guid.NewGuid(),
+                };
 
                 db.Todos.Add(todo);
+                await publishEndpoint.Publish(new TodoCreated(todo.SyntheticId));
                 await db.SaveChangesAsync();
 
                 return TypedResults.Created($"/todos/{todo.Id}", todo.AsTodoItem());

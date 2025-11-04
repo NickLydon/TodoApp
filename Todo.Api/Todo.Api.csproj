@@ -5,6 +5,8 @@
     <ContainerImageTag>latest</ContainerImageTag>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MassTransit.EntityFrameworkCore" />
+    <PackageReference Include="MassTransit.RabbitMQ" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
@@ -20,5 +22,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Todo.Entities\Todo.Entities.csproj" />
     <ProjectReference Include="..\TodoApp.ServiceDefaults\TodoApp.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\TodoMessages\TodoMessages.csproj" />
   </ItemGroup>
 </Project>
