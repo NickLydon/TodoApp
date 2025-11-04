@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 
 namespace TodoApi.Tests;
 
-internal class TodoApplication : WebApplicationFactory<Program>
+internal class TodoApplication(string rabbitMqConnectionString) : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _sqliteConnection = new("Filename=:memory:");
 
@@ -25,6 +27,19 @@ internal class TodoApplication : WebApplicationFactory<Program>
     public HttpClient CreateClient(string id, bool isAdmin = false)
     {
         return CreateDefaultClient(new AuthHandler(Services, id, isAdmin));
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureAppConfiguration(configurationBuilder =>
+        {
+            configurationBuilder.AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    { "ConnectionStrings:messaging", rabbitMqConnectionString },
+                }
+            );
+        });
     }
 
     protected override IHost CreateHost(IHostBuilder builder)

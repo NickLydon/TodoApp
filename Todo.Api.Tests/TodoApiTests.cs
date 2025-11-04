@@ -2,14 +2,14 @@ using TodoEntities;
 
 namespace TodoApi.Tests;
 
-public class TodoApiTests
+public class TodoApiTests(RabbitMqFixture rabbitMqFixture) : IClassFixture<RabbitMqFixture>
 {
     [Fact]
     public async Task GetTodos()
     {
         var userId = "34";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
 
@@ -30,7 +30,7 @@ public class TodoApiTests
     {
         var userId = "34";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
 
         var client = application.CreateClient(userId);
@@ -43,7 +43,7 @@ public class TodoApiTests
     public async Task PostTodos()
     {
         var userId = "34";
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
 
@@ -68,7 +68,7 @@ public class TodoApiTests
     {
         var userId = "34";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
 
@@ -97,7 +97,7 @@ public class TodoApiTests
         var userId0 = "34";
         var userId1 = "35";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId0);
         await application.CreateUserAsync(userId1);
@@ -132,7 +132,7 @@ public class TodoApiTests
     public async Task PostingTodoWithoutTitleReturnsProblemDetails()
     {
         var userId = "34";
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
 
@@ -155,7 +155,7 @@ public class TodoApiTests
         var userId0 = "34";
         var userId1 = "35";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId0);
         await application.CreateUserAsync(userId1);
@@ -191,7 +191,7 @@ public class TodoApiTests
         var userId = "34";
         var adminUserId = "35";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
         await application.CreateUserAsync(adminUserId);
@@ -228,7 +228,7 @@ public class TodoApiTests
     {
         var ownerId = "34";
         var userId = "34";
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
 
@@ -270,7 +270,7 @@ public class TodoApiTests
         var userId = "34";
         var adminUserId = "35";
 
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync(userId);
         await application.CreateUserAsync(adminUserId);

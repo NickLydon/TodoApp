@@ -1,3 +1,4 @@
+using MassTransit;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
@@ -41,6 +42,22 @@ builder.Services.AddHttpLogging(o =>
         o.CombineLogs = true;
         o.LoggingFields = HttpLoggingFields.ResponseBody | HttpLoggingFields.ResponseHeaders;
     }
+});
+
+builder.Services.Configure<MassTransitHostOptions>(options =>
+{
+    options.WaitUntilStarted = true;
+});
+builder.Services.AddMassTransit(x =>
+{
+    x.UsingRabbitMq(
+        (context, config) =>
+        {
+            var configService = context.GetRequiredService<IConfiguration>();
+            var connectionString = configService.GetConnectionString("messaging");
+            config.Host(connectionString);
+        }
+    );
 });
 
 var app = builder.Build();

@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace TodoApi.Tests;
 
-public class UserApiTests
+public class UserApiTests(RabbitMqFixture rabbitMqFixture) : IClassFixture<RabbitMqFixture>
 {
     [Fact]
     public async Task CanCreateAUser()
     {
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
+        ;
         await using var db = application.CreateTodoDbContext();
 
         var client = application.CreateClient();
@@ -28,7 +29,8 @@ public class UserApiTests
     [Fact]
     public async Task MissingUserOrPasswordReturnsBadRequest()
     {
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
+        ;
         await using var db = application.CreateTodoDbContext();
 
         var client = application.CreateClient();
@@ -65,7 +67,8 @@ public class UserApiTests
     [Fact]
     public async Task MissingUsernameOrProviderKeyReturnsBadRequest()
     {
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
+        ;
         await using var db = application.CreateTodoDbContext();
 
         var client = application.CreateClient();
@@ -107,7 +110,8 @@ public class UserApiTests
     [Fact]
     public async Task CanGetATokenForValidUser()
     {
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
+        ;
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync("todouser", "p@assw0rd1");
 
@@ -135,7 +139,8 @@ public class UserApiTests
     [Fact]
     public async Task CanGetATokenForExternalUser()
     {
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
+        ;
         await using var db = application.CreateTodoDbContext();
 
         var client = application.CreateClient();
@@ -174,7 +179,8 @@ public class UserApiTests
     [Fact]
     public async Task UnauthorizedForInvalidCredentials()
     {
-        await using var application = new TodoApplication();
+        await using var application = new TodoApplication(rabbitMqFixture.ConnectionString());
+        ;
         await using var db = application.CreateTodoDbContext();
         await application.CreateUserAsync("todouser", "p@assw0rd1");
 
