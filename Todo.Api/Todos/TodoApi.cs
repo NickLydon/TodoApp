@@ -63,12 +63,20 @@ internal static class TodoApi
                 CurrentUser owner
             ) =>
             {
+                var todoList =
+                    newTodo.TodoListId == null
+                        ? null
+                        : await db.TodoLists.SingleAsync(tl =>
+                            tl.Id == newTodo.TodoListId && tl.OwnerId == owner.Id
+                        );
+
                 var todo = new Todo
                 {
                     Title = newTodo.Title,
                     OwnerId = owner.Id,
                     SyntheticId = Guid.NewGuid(),
                 };
+                todoList?.AddItem(todo);
 
                 db.Todos.Add(todo);
                 await publishEndpoint.Publish(new TodoCreated(todo.SyntheticId));
@@ -79,7 +87,7 @@ internal static class TodoApi
         );
 
         group.MapPut(
-            "/{id}",
+            "/{id:int}",
             async Task<Results<Ok, NotFound, BadRequest>> (
                 TodoDbContext db,
                 int id,
@@ -92,15 +100,21 @@ internal static class TodoApi
                     return TypedResults.BadRequest();
                 }
 
-                var rowsAffected = await db
+                var todoEntity = await db
                     .Todos.Where(t => t.Id == id && (t.OwnerId == owner.Id || owner.IsAdmin))
-                    .ExecuteUpdateAsync(updates =>
-                        updates
-                            .SetProperty(t => t.IsComplete, todo.IsComplete)
-                            .SetProperty(t => t.Title, todo.Title)
-                    );
+                    .Include(t => t.TodoList)
+                    .ThenInclude(tl => tl!.Items)
+                    .SingleOrDefaultAsync();
 
-                return rowsAffected == 0 ? TypedResults.NotFound() : TypedResults.Ok();
+                if (todoEntity == null)
+                    return TypedResults.NotFound();
+
+                todoEntity.IsComplete = todo.IsComplete;
+                todoEntity.Title = todo.Title;
+                todoEntity.TodoList?.MarkComplete(id, todo.IsComplete);
+                await db.SaveChangesAsync();
+
+                return TypedResults.Ok();
             }
         );
 
