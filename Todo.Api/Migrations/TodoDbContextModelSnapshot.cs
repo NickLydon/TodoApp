@@ -393,6 +393,9 @@ namespace TodoApi.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("TodoListId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OwnerId");
@@ -400,7 +403,40 @@ namespace TodoApi.Migrations
                     b.HasIndex("SyntheticId")
                         .IsUnique();
 
+                    b.HasIndex("TodoListId");
+
                     b.ToTable("Todos");
+                });
+
+            modelBuilder.Entity("TodoEntities.TodoList", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsComplete")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "Title")
+                        .IsUnique();
+
+                    b.ToTable("TodoLists");
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
@@ -473,6 +509,17 @@ namespace TodoApi.Migrations
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("TodoEntities.TodoList", "TodoList")
+                        .WithMany("Items")
+                        .HasForeignKey("TodoListId");
+
+                    b.Navigation("TodoList");
+                });
+
+            modelBuilder.Entity("TodoEntities.TodoList", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

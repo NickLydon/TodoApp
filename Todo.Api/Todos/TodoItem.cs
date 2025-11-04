@@ -9,4 +9,5 @@ public class TodoItem
     [Required]
     public string Title { get; set; } = default!;
     public bool IsComplete { get; set; }
+    public Guid? TodoListId { get; set; }
 }
