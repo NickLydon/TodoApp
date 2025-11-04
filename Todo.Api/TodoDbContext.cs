@@ -12,6 +12,9 @@ public class TodoDbContext(DbContextOptions<TodoDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        builder.Entity<Todo>().Property(t => t.SyntheticId).ValueGeneratedNever();
+        builder.Entity<Todo>().HasIndex(t => t.SyntheticId).IsUnique();
+
         builder
             .Entity<Todo>()
             .HasOne<TodoUser>()
