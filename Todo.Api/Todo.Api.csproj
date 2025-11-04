@@ -22,5 +22,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Todo.Entities\Todo.Entities.csproj" />
     <ProjectReference Include="..\TodoApp.ServiceDefaults\TodoApp.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\TodoMessages\TodoMessages.csproj" />
   </ItemGroup>
 </Project>
