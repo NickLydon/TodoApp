@@ -14,4 +14,8 @@ public class Todo
     public string OwnerId { get; set; } = default!;
 
     public Guid SyntheticId { get; set; }
+
+    public Guid? TodoListId { get; set; }
+
+    public TodoList? TodoList { get; set; }
 }
