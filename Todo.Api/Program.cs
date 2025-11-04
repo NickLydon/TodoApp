@@ -2,6 +2,7 @@ using MassTransit;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
+using TodoApi.Consumers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,9 +57,12 @@ builder.Services.AddMassTransit(x =>
             var configService = context.GetRequiredService<IConfiguration>();
             var connectionString = configService.GetConnectionString("messaging");
             config.Host(connectionString);
+
+            config.ConfigureEndpoints(context);
         }
     );
 
+    x.AddConsumers(typeof(TodoCreatedConsumer).Assembly);
     x.AddEntityFrameworkOutbox<TodoDbContext>(configurator =>
     {
         configurator.UseSqlite();
