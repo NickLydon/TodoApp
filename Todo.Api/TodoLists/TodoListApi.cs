@@ -59,6 +59,24 @@ internal static class TodoListApi
             }
         );
 
+        group.MapGet(
+            "/{id:guid}",
+            async Task<Results<Ok<TodoListResponse>, NotFound>> (
+                Guid id,
+                TodoDbContext db,
+                CurrentUser owner
+            ) =>
+            {
+                var existingTodoList = await db
+                    .TodoLists.AsNoTracking()
+                    .Include(tl => tl.Items)
+                    .FirstOrDefaultAsync(tl => tl.Id == id && tl.OwnerId == owner.Id);
+                return existingTodoList != null
+                    ? TypedResults.Ok(existingTodoList.ToResponse())
+                    : TypedResults.NotFound();
+            }
+        );
+
         return group;
     }
 }
